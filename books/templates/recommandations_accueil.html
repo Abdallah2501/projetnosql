@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Recommandations • SystèmeLivres{% endblock %}
+
+{% block content %}
+<div class="hero mb-4">
+  <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+    <div>
+      <h1 class="h3 mb-2">✨ Recommandations</h1>
+      <p class="lead mb-0">Découvrez les livres populaires et les mieux notés.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light fw-semibold" href="{% url 'liste_livres' %}">📚 Catalogue</a>
+      <a class="btn btn-outline-light fw-semibold" href="{% url 'rechercher_livres' %}">🔍 Recherche</a>
+    </div>
+  </div>
+</div>
+
+{% if erreur %}
+  <div class="alert alert-warning surface-soft" role="alert">
+    <div class="fw-semibold">⚠️ {{ erreur }}</div>
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="surface p-4 h-100">
+      <h2 class="h5 mb-3">🔥 Livres populaires</h2>
+      {% if livres_populaires %}
+        <div class="list-group list-group-flush">
+          {% for livre in livres_populaires %}
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+               href="{% url 'detail_livre' livre.id %}">
+              <span class="me-2">{{ livre.titre|default:"Sans titre" }}</span>
+              <span class="badge text-bg-light">#{{ livre.id }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0 fst-italic">Aucun résultat.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="surface p-4 h-100">
+      <h2 class="h5 mb-3">⭐ Les mieux notés</h2>
+      {% if livres_mieux_notes %}
+        <div class="list-group list-group-flush">
+          {% for livre in livres_mieux_notes %}
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+               href="{% url 'detail_livre' livre.id %}">
+              <span class="me-2">{{ livre.titre|default:"Sans titre" }}</span>
+              <span class="badge text-bg-light">#{{ livre.id }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0 fst-italic">Aucun résultat.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="surface p-4 mt-3">
+  <h2 class="h6 mb-2">💡 Recommandations par livre</h2>
+  <p class="text-muted mb-3">
+    Ouvrez un livre (détails) puis cliquez sur <span class="fw-semibold">Recommandations</span>.
+  </p>
+  <a class="btn btn-primary" href="{% url 'liste_livres' %}">Aller au catalogue</a>
+</div>
+{% endblock %}

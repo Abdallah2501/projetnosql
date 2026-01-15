@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Admin • Supprimer{% endblock %}
+{% block content %}
+<div class="hero mb-4">
+  <h1 class="h3 mb-1">🗑️ Supprimer un livre</h1>
+  <p class="lead mb-0">Cette action est irréversible.</p>
+</div>
+
+<div class="surface p-4">
+  <p class="mb-3">
+    Confirmer la suppression de :
+    <span class="fw-semibold">{{ livre.titre }}</span>
+    <span class="text-muted">(ID #{{ livre.id }})</span> ?
+  </p>
+
+  <form method="post" class="d-flex gap-2">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Oui, supprimer</button>
+    <a class="btn btn-outline-secondary" href="{% url 'admin_livres_list' %}">Annuler</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}À propos • SystèmeLivres{% endblock %}
+{% block content %}
+<div class="hero mb-4">
+  <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+    <div>
+      <h1 class="h3 mb-2">ℹ️ À propos</h1>
+      <p class="lead mb-0">Catalogue de livres connecté à Neo4j, avec recherche et recommandations.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light fw-semibold" href="{% url 'liste_livres' %}">📚 Catalogue</a>
+      <a class="btn btn-outline-light fw-semibold" href="{% url 'rechercher_livres' %}">🔍 Recherche</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="surface p-4 h-100">
+      <h2 class="h5 mb-3">Ce que fait l’application</h2>
+      <ul class="mb-0">
+        <li>Liste des livres (auteurs, catégories, note moyenne).</li>
+        <li>Recherche avec suggestions instantanées.</li>
+        <li>Recommandations par livre (catégories proches, même auteur).</li>
+        <li>Thème clair/sombre (bouton en haut à droite).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surface p-4">
+      <h2 class="h5 mb-3">Astuces</h2>
+      <div class="text-muted">
+        <div class="mb-2">• Utilisez le tri dans le catalogue (titre, année, note).</div>
+        <div class="mb-2">• Cliquez sur un livre pour le détail + recommandations.</div>
+        <div>• Si Neo4j est indisponible, l’app passe en mode dégradé.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

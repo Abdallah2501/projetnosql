@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Catalogue • SystèmeLivres{% endblock %}
+
+{% block content %}
+<div class="hero mb-4">
+  <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+    <div>
+      <h1 class="h3 mb-2">📚 Catalogue des livres</h1>
+      <p class="lead mb-0">Parcourez la bibliothèque, filtrez, triez et consultez les détails.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light fw-semibold" href="{% url 'rechercher_livres' %}">🔍 Rechercher</a>
+      <a class="btn btn-outline-light fw-semibold" href="{% url 'page_recommandations' %}"
+>✨ Recommandations</a>
+    </div>
+  </div>
+  <hr class="border-light opacity-25 my-3">
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="badge text-bg-light">Total: {{ total|default:0 }}</span>
+    <span class="badge text-bg-light">Page: {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    <span class="small text-white-50">Astuce: cliquez sur un titre pour voir les détails.</span>
+  </div>
+</div>
+
+{% if erreur %}
+  <div class="alert alert-warning surface-soft mb-4" role="alert">
+    <div class="d-flex gap-2 align-items-start">
+      <div class="fs-4">⚠️</div>
+      <div>
+        <div class="fw-semibold">Mode dégradé</div>
+        <div class="small">{{ erreur }}</div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="surface p-4 mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Trier par</label>
+      <select class="form-select" name="sort">
+        <option value="titre" {% if sort == 'titre' %}selected{% endif %}>Titre</option>
+        <option value="annee" {% if sort == 'annee' %}selected{% endif %}>Année</option>
+        <option value="note" {% if sort == 'note' %}selected{% endif %}>Note</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Ordre</label>
+      <select class="form-select" name="dir">
+        <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Croissant</option>
+        <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Décroissant</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Par page</label>
+      <select class="form-select" name="per_page">
+        <option value="9" {% if per_page == 9 %}selected{% endif %}>9</option>
+        <option value="12" {% if per_page == 12 %}selected{% endif %}>12</option>
+        <option value="24" {% if per_page == 24 %}selected{% endif %}>24</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-primary" type="submit">Appliquer</button>
+    </div>
+  </form>
+</div>
+
+{% if page_obj.object_list %}
+  <div class="book-grid">
+    {% for livre in page_obj.object_list %}
+      <article class="book-card">
+        <div class="book-body">
+          <div class="d-flex gap-3 align-items-start">
+            <div class="cover-badge" aria-hidden="true">
+              {{ livre.titre|default:"?"|first|upper }}
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between gap-2">
+                <h2 class="h5 book-title mb-1">
+                  <a href="{% url 'detail_livre' livre.id %}">{{ livre.titre|default:"Sans titre" }}</a>
+                </h2>
+                <span class="badge badge-soft align-self-start">#{{ livre.id|default:"?" }}</span>
+              </div>
+
+              <div class="meta mb-2 d-flex flex-wrap gap-2">
+                <span>📅 {{ livre.annee|default:"Année inconnue" }}</span>
+                {% if livre.auteurs %}<span>✍️ {{ livre.auteurs|join:", " }}</span>{% endif %}
+                <span class="ms-auto d-flex align-items-center gap-2">
+                  <span class="stars" data-rating="{{ livre.note_moyenne|default_if_none:'' }}"></span>
+                  <span class="small text-muted">{{ livre.note_moyenne|default_if_none:"—"|floatformat:1 }}</span>
+                </span>
+              </div>
+
+              {% if livre.description %}
+                <p class="text-muted mb-3 clamp-3">{{ livre.description }}</p>
+              {% else %}
+                <p class="text-muted mb-3 fst-italic">Aucune description disponible.</p>
+              {% endif %}
+
+              {% if livre.categories %}
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  {% for cat in livre.categories %}
+                    {% if cat %}<span class="badge text-bg-secondary">{{ cat }}</span>{% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-primary" href="{% url 'detail_livre' livre.id %}">Voir détails</a>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'recommandations_livre' livre.id %}">Recommandations</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% include "partials/pagination.html" with page_obj=page_obj %}
+{% else %}
+  <div class="surface p-4">
+    <div class="text-center">
+      <div class="display-6 mb-2">📭</div>
+      <h2 class="h5">Aucun livre à afficher</h2>
+      <p class="text-muted mb-0">Essayez la recherche ou vérifiez la connexion à Neo4j.</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

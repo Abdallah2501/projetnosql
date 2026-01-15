@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admin • Livres{% endblock %}
+{% block content %}
+<div class="hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+  <div>
+    <h1 class="h3 mb-1">📚 Admin • Livres</h1>
+    <p class="lead mb-0">Ajouter, modifier ou supprimer des livres.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-light fw-semibold" href="{% url 'admin_livre_create' %}">➕ Ajouter</a>
+    <a class="btn btn-outline-light fw-semibold" href="{% url 'admin_dashboard' %}">Dashboard</a>
+  </div>
+</div>
+
+<div class="surface p-4">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th style="width:90px;">ID</th>
+          <th>Titre</th>
+          <th style="width:120px;">Année</th>
+          <th class="text-end" style="width:220px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for l in livres %}
+        <tr>
+          <td class="text-muted">#{{ l.id }}</td>
+          <td class="fw-semibold">{{ l.titre }}</td>
+          <td>{{ l.annee|default:"—" }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_livre_update' l.id %}">Modifier</a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'admin_livre_delete' l.id %}">Supprimer</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">Aucun livre trouvé.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Erreur • SystèmeLivres{% endblock %}
+{% block content %}
+<div class="hero mb-4">
+  <h1 class="h3 mb-1">😕 Oups…</h1>
+  <p class="lead mb-0">Une erreur est survenue.</p>
+</div>
+
+<div class="surface p-4">
+  <div class="alert alert-danger mb-0" role="alert">
+    {{ message|default:"Une erreur inattendue s'est produite." }}
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <a class="btn btn-primary" href="{% url 'liste_livres' %}">Retour à l’accueil</a>
+    <a class="btn btn-outline-secondary" href="{% url 'rechercher_livres' %}">Rechercher</a>
+  </div>
+</div>
+{% endblock %}

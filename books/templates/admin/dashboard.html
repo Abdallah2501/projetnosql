@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Admin • SystèmeLivres{% endblock %}
+
+{% block content %}
+<div class="hero mb-4">
+  <h1 class="h3 mb-1">🛠️ Admin Panel</h1>
+  <p class="lead mb-0">Gestion des données (CRUD) dans Neo4j.</p>
+</div>
+
+<div class="surface p-4">
+  <div class="d-flex gap-2 flex-wrap">
+
+    
+    <a class="btn btn-primary" href="{% url 'admin_livres_list' %}">
+      📚 Gérer les livres
+    </a>
+
+   
+    <a class="btn btn-warning"
+       href="/admin/"
+       target="_blank"
+       rel="noopener">
+      ⚙️ Admin Django
+    </a>
+
+    
+    <a class="btn btn-outline-secondary" href="{% url 'liste_livres' %}">
+      ⬅ Retour au site
+    </a>
+
+  </div>
+
+  <hr class="my-3">
+
+  <div class="small text-muted">
+    Accès réservé aux comptes <span class="fw-semibold">staff</span>.
+    <br>
+    Le bouton <strong>Admin Django</strong> ouvre l’interface native de Django.
+  </div>
+</div>
+{% endblock %}

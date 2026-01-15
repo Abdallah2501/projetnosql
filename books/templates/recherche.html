@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Recherche • SystèmeLivres{% endblock %}
+
+{% block content %}
+<div class="hero mb-4">
+  <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+    <div>
+      <h1 class="h3 mb-2">🔍 Recherche de livres</h1>
+      <p class="lead mb-0">Tapez un titre, un auteur ou une catégorie. Suggestions instantanées.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-light fw-semibold" href="{% url 'liste_livres' %}">📚 Catalogue</a>
+    </div>
+  </div>
+</div>
+
+<div class="surface p-4">
+  {% if erreur %}
+    <div class="alert alert-warning" role="alert">{{ erreur }}</div>
+  {% endif %}
+
+  <form method="get" class="mb-3" autocomplete="off">
+    <label class="form-label fw-semibold" for="searchInput">Votre recherche</label>
+    <div class="position-relative">
+      <div class="input-group input-group-lg">
+        <span class="input-group-text">🔎</span>
+        <input
+          id="searchInput"
+          name="q"
+          value="{{ query|default:'' }}"
+          class="form-control"
+          placeholder="Ex: Dune, Asimov, Science-fiction…"
+        >
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+      </div>
+      <div id="suggestions" class="suggestions-panel d-none"></div>
+    </div>
+
+    <div class="row g-2 mt-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold mb-1">Trier par</label>
+        <select class="form-select" name="sort">
+          <option value="pertinence" {% if sort == 'pertinence' %}selected{% endif %}>Pertinence</option>
+          <option value="titre" {% if sort == 'titre' %}selected{% endif %}>Titre</option>
+          <option value="annee" {% if sort == 'annee' %}selected{% endif %}>Année</option>
+          <option value="note" {% if sort == 'note' %}selected{% endif %}>Note</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold mb-1">Ordre</label>
+        <select class="form-select" name="dir">
+          <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Croissant</option>
+          <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Décroissant</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold mb-1">Par page</label>
+        <select class="form-select" name="per_page">
+          <option value="9" {% if per_page == 9 %}selected{% endif %}>9</option>
+          <option value="12" {% if per_page == 12 %}selected{% endif %}>12</option>
+          <option value="24" {% if per_page == 24 %}selected{% endif %}>24</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-outline-primary" type="submit">Appliquer</button>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-2 small text-muted">
+      <span>Raccourcis:</span>
+      <span class="kbd-hint">↑</span><span class="kbd-hint">↓</span> naviguer
+      <span class="kbd-hint">Entrée</span> valider
+      <span class="kbd-hint">Échap</span> fermer
+    </div>
+  </form>
+
+  {% if query %}
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div class="text-muted">
+        Résultats pour <span class="fw-semibold">“{{ query }}”</span> :
+        <span class="badge text-bg-light">{{ total|default:0 }}</span>
+      </div>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'rechercher_livres' %}">Effacer</a>
+    </div>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+    <div class="book-grid">
+      {% for livre in page_obj.object_list %}
+        <article class="book-card">
+          <div class="book-body">
+            <div class="d-flex gap-3 align-items-start">
+              <div class="cover-badge" aria-hidden="true">
+                {{ livre.titre|default:"?"|first|upper }}
+              </div>
+
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between gap-2">
+                  <h2 class="h5 book-title mb-1">
+                    <a href="{% url 'detail_livre' livre.id %}">{{ livre.titre|default:"Sans titre" }}</a>
+                  </h2>
+                  <span class="badge badge-soft align-self-start">#{{ livre.id }}</span>
+                </div>
+
+                <div class="meta mb-2 d-flex flex-wrap gap-2">
+                  <span>📅 {{ livre.annee|default:"Année inconnue" }}</span>
+                  {% if livre.auteurs %}<span>✍️ {{ livre.auteurs|join:", " }}</span>{% endif %}
+                  <span class="ms-auto d-flex align-items-center gap-2">
+                    <span class="stars" data-rating="{{ livre.note_moyenne|default_if_none:'' }}"></span>
+                    <span class="small text-muted">{{ livre.note_moyenne|default_if_none:"—"|floatformat:1 }}</span>
+                  </span>
+                </div>
+
+                {% if livre.description %}
+                  <p class="text-muted mb-3 clamp-3">{{ livre.description }}</p>
+                {% else %}
+                  <p class="text-muted mb-3 fst-italic">Aucune description disponible.</p>
+                {% endif %}
+
+                <div class="d-flex flex-wrap gap-2">
+                  <a class="btn btn-sm btn-primary" href="{% url 'detail_livre' livre.id %}">Voir détails</a>
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'recommandations_livre' livre.id %}">Recommandations</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% include "partials/pagination.html" with page_obj=page_obj %}
+  {% elif query %}
+    <div class="alert alert-info mb-0" role="alert">
+      Aucun résultat trouvé. Essayez un autre mot-clé.
+    </div>
+  {% else %}
+    <div class="alert alert-secondary mb-0" role="alert">
+      Lancez une recherche pour afficher des résultats.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  const input = document.getElementById('searchInput');
+  const panel = document.getElementById('suggestions');
+  const endpoint = "{% url 'suggestions_recherche' %}";
+  let timeout = null;
+  let selectedIndex = -1;
+
+  function hide() {
+    panel.classList.add('d-none');
+    panel.innerHTML = '';
+    selectedIndex = -1;
+  }
+
+  function escapeHtml(str){
+    return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  function normalize(item){
+    // l'API retourne {suggestion, type} dans ce projet
+    const value = item.suggestion || item.titre || item.query || '';
+    const meta = item.type ? `(${item.type})` : (item.extra || '');
+    return { value, meta };
+  }
+
+  function show(items) {
+    if (!items || items.length === 0) return hide();
+    panel.innerHTML = items.map((raw, idx) => {
+      const s = normalize(raw);
+      return `
+        <div class="suggestion-item" data-index="${idx}" data-value="${escapeHtml(s.value)}">
+          <div class="suggestion-title">${escapeHtml(s.value)}</div>
+          <div class="suggestion-meta">${escapeHtml(s.meta || '')}</div>
+        </div>
+      `;
+    }).join('');
+    panel.classList.remove('d-none');
+    wireClicks();
+  }
+
+  function wireClicks(){
+    [...panel.querySelectorAll('.suggestion-item')].forEach(el => {
+      el.addEventListener('click', () => {
+        input.value = el.dataset.value || '';
+        hide();
+        input.form?.submit();
+      });
+      el.addEventListener('mouseenter', () => {
+        selectedIndex = Number(el.dataset.index);
+        updateActive();
+      });
+    });
+  }
+
+  function updateActive(){
+    const items = [...panel.querySelectorAll('.suggestion-item')];
+    items.forEach((el, idx) => el.classList.toggle('active', idx === selectedIndex));
+  }
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    if (timeout) clearTimeout(timeout);
+    if (!q) return hide();
+
+    timeout = setTimeout(async () => {
+      try{
+        const res = await fetch(`${endpoint}?q=${encodeURIComponent(q)}`, {headers:{'X-Requested-With':'fetch'}});
+        const data = await res.json();
+        show(data.suggestions || []);
+      }catch(e){
+        console.error('Erreur suggestions:', e);
+        hide();
+      }
+    }, 250);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (panel.classList.contains('d-none')) return;
+
+    const items = panel.querySelectorAll('.suggestion-item');
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown'){
+      e.preventDefault();
+      selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+      updateActive();
+    } else if (e.key === 'ArrowUp'){
+      e.preventDefault();
+      selectedIndex = Math.max(selectedIndex - 1, 0);
+      updateActive();
+    } else if (e.key === 'Escape'){
+      e.preventDefault();
+      hide();
+    } else if (e.key === 'Enter' && selectedIndex >= 0){
+      e.preventDefault();
+      items[selectedIndex].click();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!panel.contains(e.target) && e.target !== input) hide();
+  });
+})();
+</script>
+{% endblock %}

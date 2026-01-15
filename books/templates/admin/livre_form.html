@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "create" %}Admin • Ajouter{% else %}Admin • Modifier{% endif %}{% endblock %}
+{% block content %}
+<div class="hero mb-4">
+  <h1 class="h3 mb-1">
+    {% if mode == "create" %}➕ Ajouter un livre{% else %}✏️ Modifier le livre #{{ livre.id }}{% endif %}
+  </h1>
+  <p class="lead mb-0">Champs séparés par virgules pour auteurs et catégories.</p>
+</div>
+
+<div class="surface p-4">
+  <form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-12">
+      <label class="form-label fw-semibold">{{ form.titre.label }}</label>
+      {{ form.titre }}
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">{{ form.annee.label }}</label>
+      {{ form.annee }}
+    </div>
+
+    <div class="col-md-8">
+      <label class="form-label fw-semibold">{{ form.isbn.label }}</label>
+      {{ form.isbn }}
+    </div>
+
+    <div class="col-12">
+      <label class="form-label fw-semibold">{{ form.description.label }}</label>
+      {{ form.description }}
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">{{ form.auteurs.label }}</label>
+      {{ form.auteurs }}
+      <div class="form-text">{{ form.fields.auteurs.help_text }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">{{ form.categories.label }}</label>
+      {{ form.categories }}
+      <div class="form-text">{{ form.fields.categories.help_text }}</div>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+      <a class="btn btn-outline-secondary" href="{% url 'admin_livres_list' %}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
